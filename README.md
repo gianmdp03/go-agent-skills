@@ -1,113 +1,56 @@
-# Skills profesionales para Go y Spring Boot → Go
+# Go Agent Skills
 
-Dos **Agent Skills**, listas para instalar en Google Antigravity o adaptar a cualquier agente compatible con [Agent Skills](https://agentskills.io/specification).
+![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-111827?style=flat-square)
+![Go](https://img.shields.io/badge/Go-1.27.1-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![PowerShell](https://img.shields.io/badge/Installers-PowerShell_%26_Bash-5391FE?style=flat-square)
 
-- **`go-backend`**: desarrollo y revisión de backends *idiomáticos* en **Go 1.27.1**. Arquitectura mínima necesaria, sin Java disfrazado de Go; HTTP, PostgreSQL, seguridad, concurrencia, pruebas y producción.
-- **`spring-to-go`**: migración **Spring Boot 4.1.1 → Go 1.27.1**, orientada a reemplazo directo (drop-in) con contratos HTTP idénticos, lógica de negocio preservada, compatibilidad bidireccional con **PostgreSQL sin modificar el esquema ni migrar los datos**. **Cuatro fases fijas:** auditoría, diseño, migración incremental y verificación.
+> Two reusable **Agent Skills** compatible with Google Antigravity and any agent supporting the [Agent Skills specification](https://agentskills.io/specification) — focused on idiomatic **Go** backend engineering and safe **Spring Boot → Go** migrations.
 
-> La migradora exige cargar explícitamente `go-backend`. El estándar Agent Skills **no garantiza dependencias automáticas entre Skills**; por eso deben instalarse juntas, como carpetas hermanas. La ausencia de la Skill base bloquea la migración en lugar de improvisar reglas.
+## Included Skills
 
-## Instalación en Antigravity (Windows, PowerShell)
+- **`go-backend`** — Design, implement, review, and harden idiomatic **Go 1.27.1** HTTP APIs and backend services. Emphasizes minimal justified architecture (no "Java disguised as Go"), safe PostgreSQL usage, security, concurrency, testing, and production readiness.
+- **`spring-to-go`** — Structured **Spring Boot 4.1.1 → Go 1.27.1** migration workflow aimed at drop-in replacement with identical HTTP contracts, preserved business logic, and bidirectional PostgreSQL compatibility without altering existing schemas or migrating data. Runs across **four fixed phases**: Audit, Design, Incremental Migration, and Verification.
 
-Descomprimí el ZIP y abrí PowerShell dentro de la carpeta `go-agent-skills`.
+> `spring-to-go` explicitly depends on `go-backend`. Because the Agent Skills standard does not enforce automatic cross-skill dependencies, always install both folders together as siblings.
 
-**Global (para todos tus proyectos):**
+## Installation
+
+### Windows (PowerShell)
 
 ```powershell
+# Global (all projects)
 .\install.ps1 -Scope Global
+
+# Single workspace
+.\install.ps1 -Scope Workspace -WorkspacePath 'C:\path\to\your-backend'
 ```
-
-**Solo en un proyecto:**
-
-```powershell
-.\install.ps1 -Scope Workspace -WorkspacePath 'C:\ruta\de\tu\backend'
-```
-
-Si PowerShell tiene restringida la ejecución de scripts, copiá manualmente **las dos carpetas** `go-backend` y `spring-to-go` a:
-
-- Global: `%USERPROFILE%\.gemini\config\skills\`
-- Proyecto: `<proyecto>\.agents\skills\`
-
-El instalador **no sobreescribe** copias ya existentes. Reiniciá o recargá Antigravity para que descubra las Skills. La documentación de Antigravity admite ambas ubicaciones: https://antigravity.google/docs/skills
 
 ### Linux / macOS / WSL
 
 ```bash
 ./install.sh global
-# o
-./install.sh workspace /ruta/al/proyecto
+# or
+./install.sh workspace /path/to/your-backend
 ```
 
-## Cómo usarlas
+Manual installation: copy both `go-backend` and `spring-to-go` into `%USERPROFILE%\.gemini\config\skills\` (global) or `<project>\.agents\skills\` (workspace). The installer never overwrites existing copies.
 
-Para un backend nuevo:
+## Usage Prompts
 
-> Usá la Skill **go-backend** para implementar este servicio en Go 1.27.1 con una arquitectura mínima y adecuada al dominio, tests y verificaciones. No imites Java ni agregues capas sin justificación.
+**New Go backend:**
+> Use the **go-backend** skill to build this Go 1.27.1 service with minimal domain-appropriate architecture, tests, and verification checks.
 
-Para convertir un Spring Boot:
+**Spring Boot to Go migration:**
+> Use **spring-to-go** and its dependency **go-backend** to migrate this Spring Boot 4.1.1 service to Go 1.27.1 across its four mandatory phases while preserving HTTP contracts, auth, jobs, and existing PostgreSQL schema/data compatibility.
 
-> Usá **spring-to-go** y su dependencia **go-backend** para migrar este proyecto Spring Boot 4.1.1 a Go 1.27.1 en sus **cuatro fases obligatorias**. Conservá exactamente contratos HTTP, autenticación/autorización, trabajos e integraciones, y comportamiento sobre **el esquema y los datos PostgreSQL existentes**. No cambies el frontend ni la BDD. Usá clones aislados, pruebas diferenciales y rollback verificable. No desplegues a producción sin mi autorización.
-
-Las Skills pueden activarse automáticamente por descripción en agentes compatibles, pero invocarlas explícitamente es mejor para una migración compleja. En Antigravity pueden aparecer como `/go-backend` y `/spring-to-go` según el modo de interacción.
-
-## Qué incluye cada Skill
+## Repository Structure
 
 ```text
 go-agent-skills/
-├── README.md
-├── install.ps1
-├── install.sh
-├── go-backend/
-│   ├── SKILL.md
-│   ├── references/       (6 guías)
-│   └── scripts/
-│       └── check_go.py   (gofmt, build, vet, tests, -race, govulncheck opcional)
-└── spring-to-go/
-    ├── SKILL.md
-    ├── references/       (7 guías)
-    ├── assets/           (estado de migración, matriz y reporte)
-    └── scripts/
-        ├── compare_snapshots.py
-        └── compare_schema.py
+├── go-backend/      # Idiomatic Go backend engineering skill & scripts
+├── spring-to-go/    # Four-phase Spring Boot -> Go migration skill
+├── tests/           # Skill verification tests
+├── install.ps1      # Windows installer
+└── install.sh       # Unix installer
 ```
-
-## Verificaciones ejecutables
-
-**Calidad Go**, desde la raíz del módulo Go:
-
-```bash
-python /ruta/a/go-backend/scripts/check_go.py .
-```
-
-El script exige la versión exacta `go1.27.1`. Para omitir explícitamente `-race` donde no sea compatible, usar `--skip-race` (se informa como **NOT RUN**, no como PASS). Para exigir el escáner de vulnerabilidades, usar `--require-vulncheck`. Si no está instalado, no se declara la seguridad verificada. Estos comandos pueden requerir dependencias, servicios de prueba y herramientas disponibles localmente.
-
-**Comparación de capturas Spring vs Go** (preparadas por el agente en ambientes aislados):
-
-```bash
-python /ruta/a/spring-to-go/scripts/compare_snapshots.py spring.json go.json
-```
-
-También incluye `compare_schema.py spring-schema.sql go-schema.sql` para comparar capturas **sanitizadas** de `pg_dump --schema-only` de clones aislados, generadas con los mismos parámetros/versiones. La igualdad textual no prueba por sí sola compatibilidad.
-
-El comparador informa diferencias estrictas de tipos, campos, HTTP, DB y efectos secundarios presentes **en las capturas**. **No contacta servidores, no lee PostgreSQL y no prueba por sí solo la compatibilidad total**. El agente debe crear o adaptar el harness real, pruebas de contratos, tests de lectura/escritura cruzada y validación del esquema. No usar datos personales ni secretos reales en capturas.
-
-## Seguridad y límites
-
-- Por defecto no se ejecuta nada en producción. Cualquier migración de esquema, operación destructiva, despliegue o cambio de tráfico real exige aprobación explícita.
-- El esquema PostgreSQL permanece intacto, pero esto **no basta**: se comprueban transacciones, generación de IDs, tipos, nulos, precisión, sesiones, seguridad, tareas en background y compatibilidad después de escrituras desde Go.
-- Una migración completa solo se declara **READY** si se ejecutaron y pasaron los gates obligatorios. Si faltan dependencias/ambiente/casos, queda **NOT READY / BLOCKED**. Ninguna Skill puede garantizar equivalencia absoluta sin pruebas sobre el sistema concreto.
-- Las referencias están escritas en inglés técnico para facilitar la reutilización entre agentes; los prompts y reportes pueden pedirse en español.
-
-## Referencias normativas consultadas (octubre de 2026)
-
-- Agent Skills: https://agentskills.io/specification
-- Antigravity Skills: https://antigravity.google/docs/skills
-- Go 1.27.1: https://go.dev/doc/devel/release
-- Spring Boot 4.1.1: https://spring.io/blog/2026/08/20/spring-boot-4-1-1-available-now/
-- Estilo Google Go: https://google.github.io/styleguide/go/
-- Comentarios de revisión Go: https://go.dev/wiki/CodeReviewComments
-- Documentación de módulos: https://go.dev/doc/modules/gomod-ref
-
-## Mantenimiento recomendado
-
-Versionar las Skills juntas en Git, mantener versiones de librerías/herramientas verificadas, ejecutar pruebas periódicas con un backend de ejemplo y con migraciones reales (en staging), y actualizar reglas tras cada incidencia reproducible. Si cambia el target Go/Spring, actualizar explícitamente metadatos, compatibilidad, herramientas y tests; no asumir que una versión nueva conserva automáticamente el contrato anterior.
